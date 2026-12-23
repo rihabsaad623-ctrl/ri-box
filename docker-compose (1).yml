@@ -1,0 +1,53 @@
+x-base: &base
+  build: .
+  image: tp-base
+  cap_add: [NET_ADMIN]
+  volumes: ["./:/lab"]
+
+services:
+  router:
+    <<: *base
+    hostname: router-uvt
+    sysctls: ["net.ipv4.ip_forward=1"]
+    networks:
+      nat: {ipv4_address: 192.168.99.1}
+      lan: {ipv4_address: 192.168.10.1}
+      dmz: {ipv4_address: 192.168.20.1}
+    command: bash -c "ip route replace default via 192.168.99.254 && iptables -t nat -A POSTROUTING -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j MASQUERADE && sleep infinity"
+
+  client:
+    <<: *base
+    hostname: client-lan
+    networks:
+      lan: {ipv4_address: 192.168.10.10}
+    command: bash -c "ip route replace default via 192.168.10.1 && sleep infinity"
+
+  web1:
+    <<: *base
+    hostname: web-dmz
+    networks:
+      dmz: {ipv4_address: 192.168.20.10}
+    command: bash -c "ip route replace default via 192.168.20.1 && bash /lab/install-web.sh && sleep infinity"
+
+  web2:
+    <<: *base
+    hostname: web-dmz-2
+    networks:
+      dmz: {ipv4_address: 192.168.20.11}
+    command: bash -c "ip route replace default via 192.168.20.1 && bash /lab/install-web.sh && sleep infinity"
+
+  lb:
+    <<: *base
+    hostname: lb-dmz
+    ports: ["8080:80"]
+    networks:
+      dmz: {ipv4_address: 192.168.20.5}
+    command: bash -c "ip route replace default via 192.168.20.1 && bash /lab/install-lb.sh && sleep infinity"
+
+networks:
+  nat:
+    ipam: {config: [{subnet: 192.168.99.0/24, gateway: 192.168.99.254}]}
+  lan:
+    ipam: {config: [{subnet: 192.168.10.0/24, gateway: 192.168.10.254}]}
+  dmz:
+    ipam: {config: [{subnet: 192.168.20.0/24, gateway: 192.168.20.254}]}
