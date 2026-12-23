@@ -1,7 +1,6 @@
 #!/bin/bash
-# Load balancer NGINX (round-robin entre les deux serveurs web)
+# Load balancer NGINX (round-robin)
 set -e
-
 cat > /etc/nginx/sites-available/default <<'EOF'
 upstream backend {
     server 192.168.20.10;
@@ -14,6 +13,5 @@ server {
     }
 }
 EOF
-
 nginx -t
 service nginx restart

@@ -48,6 +48,8 @@ networks:
   nat:
     ipam: {config: [{subnet: 192.168.99.0/24, gateway: 192.168.99.254}]}
   lan:
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected}
     ipam: {config: [{subnet: 192.168.10.0/24, gateway: 192.168.10.254}]}
   dmz:
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected}
     ipam: {config: [{subnet: 192.168.20.0/24, gateway: 192.168.20.254}]}
